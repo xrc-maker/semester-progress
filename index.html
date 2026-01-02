@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学期进度实时监控系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: #e8eaf6;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #7986cb, #e8eaf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .info-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid #7986cb;
+        }
+        
+        .info-card h3 {
+            color: #c5cae9;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-card h3 i {
+            font-size: 1.5rem;
+        }
+        
+        .info-content {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .highlight {
+            color: #ffd54f;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .progress-section {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .progress-percentage {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #ffd54f;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 213, 79, 0.3);
+        }
+        
+        .progress-bar-container {
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #1a237e, #7986cb, #c5cae9);
+            border-radius: 20px;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: #1a237e;
+            font-weight: bold;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #c5cae9;
+        }
+        
+        .countdown-section {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+        
+        .countdown-number {
+            font-size: 2.5rem;
+            color: #ffd54f;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .countdown-text {
+            font-size: 1.2rem;
+            color: #c5cae9;
+        }
+        
+        .control-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .date-inputs {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .date-input {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .date-input label {
+            font-size: 0.9rem;
+            color: #c5cae9;
+        }
+        
+        .date-input input {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            width: 180px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #7986cb, #3949ab);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(90deg, #3949ab, #7986cb);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #9fa8da;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .info-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-percentage {
+                font-size: 2.5rem;
+            }
+            
+            .control-section {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .date-inputs {
+                justify-content: center;
+            }
+        }
+        
+        /* 模拟图标 */
+        .icon-calendar:before { content: "📅"; }
+        .icon-clock:before { content: "⏱️"; }
+        .icon-progress:before { content: "📊"; }
+        .icon-countdown:before { content: "⏳"; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>学期进度实时监控系统</h1>
+            <p>江苏省如皋市高一 · 2025-2026学年</p>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-card">
+                <h3><i class="icon-calendar"></i> 学期时间</h3>
+                <div class="info-content">
+                    <p>开始日期: <span id="start-date" class="highlight">2025年9月1日</span></p>
+                    <p>结束日期: <span id="end-date" class="highlight">2026年2月7日</span></p>
+                    <p>总天数: <span id="total-days" class="highlight">159天</span></p>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3><i class="icon-clock"></i> 当前时间</h3>
+                <div class="info-content">
+                    <p>日期: <span id="current-date" class="highlight">2025年12月7日</span></p>
+                    <p>时间: <span id="current-time" class="highlight">14:30:45</span></p>
+                    <p>已过天数: <span id="days-passed" class="highlight">97天</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="progress-section">
+            <h3><i class="icon-progress"></i> 学期进度</h3>
+            <div class="progress-percentage" id="progress-percentage">
+                61.00628930817610000000%
+            </div>
+            
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar">
+                    <span id="progress-text">61.0%</span>
+                </div>
+            </div>
+            
+            <div class="progress-label">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+            </div>
+        </div>
+        
+        <div class="countdown-section">
+            <h3><i class="icon-countdown"></i> 寒假倒计时</h3>
+            <div class="countdown-number" id="countdown-days">62</div>
+            <div class="countdown-text">距离寒假开始还有 <span id="precise-days" class="highlight">61.43</span> 天</div>
+        </div>
+        
+        <div class="control-section">
+            <div class="date-inputs">
+                <div class="date-input">
+                    <label for="start-year">学期开始年份</label>
+                    <input type="number" id="start-year" min="2000" max="2100" value="2025">
+                </div>
+                <div class="date-input">
+                    <label for="start-month">学期开始月份</label>
+                    <input type="number" id="start-month" min="1" max="12" value="9">
+                </div>
+                <div class="date-input">
+                    <label for="start-day">学期开始日</label>
+                    <input type="number" id="start-day" min="1" max="31" value="1">
+                </div>
+            </div>
+            
+            <button id="update-btn">更新日期设置</button>
+        </div>
+        
+        <div class="footer">
+            <p>最后更新: <span id="last-update">2025-12-07 14:30:45</span> | 数据每秒自动刷新 | 按F5手动刷新页面</p>
+        </div>
+    </div>
+
+    <script>
+        // 默认学期日期设置
+        let semesterConfig = {
+            startYear: 2025,
+            startMonth: 9,
+            startDay: 1,
+            endYear: 2026,
+            endMonth: 2,
+            endDay: 7
+        };
+        
+        // 计算两个日期之间的天数差
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000; // 一天的毫秒数
+            const diffDays = Math.round(Math.abs((date1 - date2) / oneDay));
+            return diffDays;
+        }
+        
+        // 格式化日期为中文格式
+        function formatChineseDate(date) {
+            const year = date.getFullYear();
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${year}年${month}月${day}日`;
+        }
+        
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            
+            // 更新当前时间显示
+            document.getElementById('current-date').textContent = formatChineseDate(now);
+            
+            const timeString = now.toTimeString().split(' ')[0];
+            document.getElementById('current-time').textContent = timeString;
+            
+            // 计算学期进度
+            const startDate = new Date(semesterConfig.startYear, semesterConfig.startMonth - 1, semesterConfig.startDay);
+            const endDate = new Date(semesterConfig.endYear, semesterConfig.endMonth - 1, semesterConfig.endDay);
+            
+            const totalDays = daysBetween(startDate, endDate);
+            const daysPassed = daysBetween(startDate, now);
+            
+            // 计算进度百分比（精确到小数点后20位）
+            let progress = 0;
+            if (totalDays > 0 && daysPassed >= 0) {
+                progress = (daysPassed / totalDays) * 100;
+                if (progress > 100) progress = 100;
+                if (progress < 0) progress = 0;
+            }
+            
+            // 更新总天数和已过天数显示
+            document.getElementById('total-days').textContent = `${totalDays}天`;
+            document.getElementById('days-passed').textContent = `${daysPassed}天`;
+            
+            // 更新进度百分比显示（20位小数）
+            const progressFormatted = progress.toFixed(20);
+            document.getElementById('progress-percentage').textContent = `${progressFormatted}%`;
+            
+            // 更新进度条
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${progress.toFixed(1)}%`;
+            
+            // 更新倒计时
+            const daysLeft = daysBetween(now, endDate);
+            document.getElementById('countdown-days').textContent = daysLeft;
+            
+            // 计算精确的剩余天数（考虑当天已过时间）
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const hoursInDay = hours + minutes/60 + seconds/3600;
+            const preciseDaysLeft = daysLeft - 1 + (24 - hoursInDay)/24;
+            
+            document.getElementById('precise-days').textContent = preciseDaysLeft.toFixed(2);
+            
+            // 更新最后更新时间
+            const lastUpdate = now.toLocaleString('zh-CN');
+            document.getElementById('last-update').textContent = lastUpdate;
+            
+            // 更新页面标题（显示进度）
+            document.title = `学期进度: ${progress.toFixed(2)}% - 监控系统`;
+            
+            // 根据进度改变进度条颜色
+            if (progress >= 80) {
+                progressBar.style.background = 'linear-gradient(90deg, #1a237e, #7986cb, #ff5252)';
+            } else if (progress >= 50) {
+                progressBar.style.background = 'linear-gradient(90deg, #1a237e, #7986cb, #ffd54f)';
+            }
+        }
+        
+        // 初始化页面
+        function initializePage() {
+            // 设置学期开始和结束日期显示
+            const startDate = new Date(semesterConfig.startYear, semesterConfig.startMonth - 1, semesterConfig.startDay);
+            const endDate = new Date(semesterConfig.endYear, semesterConfig.endMonth - 1, semesterConfig.endDay);
+            
+            document.getElementById('start-date').textContent = formatChineseDate(startDate);
+            document.getElementById('end-date').textContent = formatChineseDate(endDate);
+            
+            // 设置输入框的初始值
+            document.getElementById('start-year').value = semesterConfig.startYear;
+            document.getElementById('start-month').value = semesterConfig.startMonth;
+            document.getElementById('start-day').value = semesterConfig.startDay;
+            
+            // 添加更新按钮事件监听
+            document.getElementById('update-btn').addEventListener('click', function() {
+                const startYear = parseInt(document.getElementById('start-year').value);
+                const startMonth = parseInt(document.getElementById('start-month').value);
+                const startDay = parseInt(document.getElementById('start-day').value);
+                
+                // 基本验证
+                if (startYear < 2000 || startYear > 2100) {
+                    alert('请输入有效的年份（2000-2100）');
+                    return;
+                }
+                
+                if (startMonth < 1 || startMonth > 12) {
+                    alert('请输入有效的月份（1-12）');
+                    return;
+                }
+                
+                if (startDay < 1 || startDay > 31) {
+                    alert('请输入有效的日期（1-31）');
+                    return;
+                }
+                
+                // 更新配置
+                semesterConfig.startYear = startYear;
+                semesterConfig.startMonth = startMonth;
+                semesterConfig.startDay = startDay;
+                
+                // 更新显示
+                const newStartDate = new Date(startYear, startMonth - 1, startDay);
+                document.getElementById('start-date').textContent = formatChineseDate(newStartDate);
+                
+                alert('学期开始日期已更新！');
+            });
+            
+            // 初始更新时间
+            updateTime();
+            
+            // 每秒更新一次时间
+            setInterval(updateTime, 1000);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
